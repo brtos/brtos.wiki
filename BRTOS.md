@@ -338,7 +338,7 @@ As tarefas da aplicação devem ser criadas no arquivo *tasks.c*. A seguir é ap
      }
 <BR>
 
-== 2.3 Como determinar a prioridade associada a cada tarefa ==
+### 2.3 Como determinar a prioridade associada a cada tarefa
 
 Algumas regras podem ser seguidas para determinar prioridades de tarefas em um sistema operacional preemptivo baseado em prioridades. Algumas delas são:
   # Tarefas que gerenciam dispositivos de I/O devem possuir alta prioridade. Um dos motivos é que estas tarefas devem receber / tratar os dados mais rápido do que a fonte dos dados está enviando novos dados. Em um sistema operacional de grande porte, como Linux e windows, pode-se notar que quanto maior o acesso a dispositivos de I/O (_hard disk_, por exemplo), mais o operador sente a redução de performance para outras tarefas. Isto deve-se aos serviços do sistema que gerenciam I/Os serem de alta prioridade.
