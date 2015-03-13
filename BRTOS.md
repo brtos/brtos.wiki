@@ -1,7 +1,7 @@
-#summary Brazilian Real-Time Operating System
+# Brazilian Real-Time Operating System
 
 <BR>
-= 1. Introdução =
+## 1. Introdução
 
 Atualmente um grande número de microcontroladores, integrados em diversos equipamentos, exercem um papel importante no dia a dia das pessoas. Despertar ao som de um CD Player programável, tomar café da manhã preparado por um microondas digital, e ir ao trabalho de carro, cuja injeção de combustível é microcontrolada, são apenas alguns exemplos.
 
@@ -19,7 +19,7 @@ Projetos de sistemas embarcados de menor complexidade ainda utilizam a linguagem
 
 O BRTOS foi desenvolvido com o intuito de ser um sistema operacional simples, com o mínimo de consumo de memória de dados e programa. Isto deve-se ao reduzido poder computacional e memória disponíveis nos microcontroladores de baixo custo de 8, 16 e 32 bits disponíveis no mercado. Quanto maior a quantidade de memória e periféricos de um microcontrolador, maior o seu custo. Através desta ferramenta será possível desenvolver aplicações mais organizadas e estruturadas, gerenciando o ambiente de tarefas concorrentes, inerente a sistemas embarcados, de forma eficiente.
 
-== 1.1 Teste de Desempenho do BRTOS ==
+### 1.1 Teste de Desempenho do BRTOS
 
 O tempo de troca de contexto depende do clock e do microcontrolador utilizado.
 Resultados obtidos até o momento:
@@ -27,53 +27,46 @@ Resultados obtidos até o momento:
 Coldfire V1 - Troca de contexto em 4us com clock de barramento = 24Mhz.<BR>
 HCS08       - Troca de contexto em 5us com clock de barramento = 20Mhz.
 
+## 2. Como configurar e utilizar o BRTOS
 
-<BR>
-= 2. Como configurar e utilizar o BRTOS =
-
-
-== 2.1 Configuração do BRTOS ==
+### 2.1 Configuração do BRTOS
 
 A quantidade de RAM necessária para as tarefas dependerá da CPU escolhida (CPUs RISC necessitam maior espaço em RAM, pois possuem maior número de registradores), do número de interrupções habilitadas e das necessidades da tarefa (variáveis e chamadas de funções).
 
-Antes de iniciar o desenvolvimento da aplicação é preciso configurar alguns parâmetros do sistema. Estas configurações devem ser realizadas nos arquivos *BRTOS.h* e *event.h*.
+Antes de iniciar o desenvolvimento da aplicação é preciso configurar alguns parâmetros do sistema. Estas configurações devem ser realizadas nos arquivos <BRTOS.h> e <event.h>
 
   * O arquivo BRTOS.h possui definições relativas a memória, clock e o microcontrolador utilizado;
   * Já o arquivo event.h define quais eventos / serviços do sistema serão utilizados (semáforos, mutex, mailbox e filas de mensagem).
 
 O arquivo *BRTOS.h* apresentará a seguinte estrutura:
 
-{{{
-// Define if simulation or DEBUG
-#define DEBUG 1
+    // Define if simulation or DEBUG
+    #define DEBUG 1
 
-// Define if whatchdog active
-#define COP 1
+    // Define if whatchdog active
+    #define COP 1
 
-// Define CPU Stack Pointer Size
-#define SP_SIZE 32
+    // Define CPU Stack Pointer Size
+    #define SP_SIZE 32
 
-// Define the number of Task to be Installed
-// must always be equal or higher to NumberOfInstalledTasks
-#define NUMBER_OF_TASKS 6
-
-
-// TickTimer Defines
-#define configCPU_CLOCK_HZ          (INT32U)24008000
-#define configTICK_RATE_HZ          (INT32U)1000
-#define configTIMER_PRE_SCALER      0
-#define TickCountOverFlow           (INT16U)32000
+    // Define the number of Task to be Installed
+    // must always be equal or higher to NumberOfInstalledTasks
+    #define NUMBER_OF_TASKS 6
 
 
-//Stack Defines
-// P/ Coldfire com 8KB de RAM, limite de 5KB p/ STACK Virtual
-#define HEAP_SIZE 5*1024
+    // TickTimer Defines
+    #define configCPU_CLOCK_HZ          (INT32U)24008000
+    #define configTICK_RATE_HZ          (INT32U)1000
+    #define configTIMER_PRE_SCALER      0
+    #define TickCountOverFlow           (INT16U)32000
 
+    //Stack Defines
+    // P/ Coldfire com 8KB de RAM, limite de 5KB p/ STACK Virtual
+    #define HEAP_SIZE 5*1024
 
-// Others Defines
-#define configMAX_TASK_NAME_LEN 16
-#define configMAX_TASK_INSTALL 32
-}}}
+    // Others Defines
+    #define configMAX_TASK_NAME_LEN 16
+    #define configMAX_TASK_INSTALL 32
 
   * *DEBUG* é utilizado em algumas plataformas que possuem diferenciações entre o simulador e o debugger. Desta forma o código se adapta a condição desejada. *DEBUG = 1* indica modo debugger / flash write.
 
@@ -100,34 +93,33 @@ O arquivo *BRTOS.h* apresentará a seguinte estrutura:
 
 No arquivo *event.h* o desenvolvedor determinará quais serviços / eventos estarão disponíveis para a aplicação. Ainda, irá determinar a quantidade de instâncias possíveis para um determinado serviço, apresentando a seguinte estrutura:
 
-{{{
-// Habilita o serviço de semáforo do sistema
-#define BRTOS_SEM_EN           1
 
-// Habilita o serviço de mutex do sistema
-#define BRTOS_MUTEX_EN         1
+    // Habilita o serviço de semáforo do sistema
+    #define BRTOS_SEM_EN           1
 
-// Habilita o serviço de mailbox do sistema
-#define BRTOS_MBOX_EN          1
+     // Habilita o serviço de mutex do sistema
+     #define BRTOS_MUTEX_EN         1
 
-// Habilita o serviço de filas do sistema
-#define BRTOS_QUEUE_EN         1
+     // Habilita o serviço de mailbox do sistema
+     #define BRTOS_MBOX_EN          1
 
-// Define o número máximo de semáforos (limita a alocação de memória p/ semáforos)
-#define BRTOS_MAX_SEM          4
+     // Habilita o serviço de filas do sistema
+     #define BRTOS_QUEUE_EN         1
 
-// Define o número máximo de mutex (limita a alocação de memória p/ mutex)
-#define BRTOS_MAX_MUTEX        4
+     // Define o número máximo de semáforos (limita a alocação de memória p/ semáforos)
+     #define BRTOS_MAX_SEM          4
 
-// Define o número máximo de Mailbox (limita a alocação de memória p/ mailbox)
-#define BRTOS_MAX_MBOX         1
+     // Define o número máximo de mutex (limita a alocação de memória p/ mutex)
+     #define BRTOS_MAX_MUTEX        4
 
-// Define o número máximo de filas (limita a alocação de memória p/ filas)
-#define BRTOS_MAX_QUEUE        1
+     // Define o número máximo de Mailbox (limita a alocação de memória p/ mailbox)
+     #define BRTOS_MAX_MBOX         1
 
-// Define o número máximo de tarefas que podem ser acordadas pelo evento
-#define WAIT_LIST_SIZE  4
-}}}
+     // Define o número máximo de filas (limita a alocação de memória p/ filas)
+     #define BRTOS_MAX_QUEUE        1
+
+     // Define o número máximo de tarefas que podem ser acordadas pelo evento
+     #define WAIT_LIST_SIZE  4
 
   * Os _defines_ *BRTOS`_`SEM`_`EN*, *BRTOS`_`MUTEX`_`EN*, *BRTOS`_`MBOX`_`EN* e *BRTOS`_`QUEUE`_`EN* determinam se os serviços de semáforo, mutex, mailbox e filas, respectivamente, estarão ou não disponíveis para a aplicação. O valor 1 determina que o serviço estará disponível.
 
@@ -136,180 +128,174 @@ No arquivo *event.h* o desenvolvedor determinará quais serviços / eventos esta
   * *WAIT`_`LIST`_`SIZE* determina a quantidade máxima de tarefas que pode ser suspensa por um determinado serviço. Imagine um caso onde várias tarefas compartilham um recurso (exemplo: display LCD). Quando uma tarefa adquire o direito de utilizar o recurso, as outras tarefas que o solicitarem serão suspensas, até que o recurso seja liberado. O recurso que gerencia recursos compartilhados é o *mutex*. O número máximo de tarefas que poderão ser suspensas por um mutex, por exemplo, é determinado pelo _define_ *WAIT`_`LIST`_`SIZE*.
 
 
-== 2.2 Iniciando uma aplicação ==
+### 2.2 Iniciando uma aplicação
 
 A seqüência de inicialização do sistema deve seguir uma ordem bem determinada. Os seguintes passos devem ser realizados:
-  # Inicialização dos registradores principais do microcontrolador
-  # Inicialização dos serviços / eventos (caso sejam utilizados)
-  # Inicialização do hardware interno do microcontrolador
-  # Inicialização do hardware externo ao microcontrolador
-  # Inicialização das tarefas
-  # Inicialização do escalonador
+  * Inicialização dos registradores principais do microcontrolador
+  * Inicialização dos serviços / eventos (caso sejam utilizados)
+  * Inicialização do hardware interno do microcontrolador
+  * Inicialização do hardware externo ao microcontrolador
+  * Inicialização das tarefas
+  * Inicialização do escalonador
 
 A seguir é apresentado um exemplo de inicialização de uma aplicação utilizando o microcontrolador Freescale Coldfire V1:
 
-{{{
+    // Declara ponteiros para os blocos de controle dos serviços / eventos do BRTOS
 
-// Declara ponteiros para os blocos de controle dos serviços / eventos do BRTOS
+    // Declara ponteiro p/ serviço de filas
+    BRTOS_Queue  *Serial;
+    // Declara ponteiro p/ serviço de semáforo
+    BRTOS_Sem    *Teclado;
 
-// Declara ponteiro p/ serviço de filas
-BRTOS_Queue  *Serial;
-// Declara ponteiro p/ serviço de semáforo
-BRTOS_Sem    *Teclado;
-
-// Declara ponteiro p/ serviço de caixa de mensagem
-BRTOS_Mbox   *ConversorAD;
+    // Declara ponteiro p/ serviço de caixa de mensagem
+    BRTOS_Mbox   *ConversorAD;
 
 
-void main(void) {  
-  ////////////////////////////////////////////////////////////
-  /////      Inicialização dos registradores principais  /////
-  /////      do microcontrolador utilizado               /////
-  ////////////////////////////////////////////////////////////
-  MCU_init();
+     void main(void) {  
+      ////////////////////////////////////////////////////////////
+      /////      Inicialização dos registradores principais  /////
+      /////      do microcontrolador utilizado               /////
+      ////////////////////////////////////////////////////////////
+     MCU_init();
                                   
 
-  ////////////////////////////////////////////////////////////
-  /////      Inicialização dos Serviços / Eventos        /////
-  ////////////////////////////////////////////////////////////
+      ////////////////////////////////////////////////////////////
+      /////      Inicialização dos Serviços / Eventos        /////
+      ////////////////////////////////////////////////////////////
 
-  // Se algum serviço do sistema for utilizado, está função deve ser chamada
-  // Declara o tabela de blocos de controle de Eventos
-  initEvents();
+      // Se algum serviço do sistema for utilizado, está função deve ser chamada
+      // Declara o tabela de blocos de controle de Eventos
+      initEvents();
   
 
-  // Exemplo de criação de uma fila
-  // Cria um gerenciador de eventos p/ a porta serial
-  // onde os dados gerenciados por este evento
-  // estão em buffer circular, chamado de SerialPortBuffer
+      // Exemplo de criação de uma fila
+      // Cria um gerenciador de eventos p/ a porta serial
+      // onde os dados gerenciados por este evento
+      // estão em buffer circular, chamado de SerialPortBuffer
   
-  if (OSQueueCreate(&SerialPortBuffer,512,&Serial) != ALLOC_EVENT_OK)
-  {
-    // Oh Oh
-    // Não deveria entrar aqui !!!
-    while(1){};
-  };
+     if (OSQueueCreate(&SerialPortBuffer,512,&Serial) != ALLOC_EVENT_OK)
+     {
+       // Oh Oh, não deveria entrar aqui !!!
+       while(1){};
+     };
   
 
-  // Exemplo de criação de um semáforo
-  // No caso, o semáforo é utilizado para sincronizar a interrupção de teclado
-  // com uma tarefa
-  if (OSSemCreate(0,&Teclado) != ALLOC_EVENT_OK)
-  {
-    // Oh Oh
-    // Não deveria entrar aqui !!!
-    while(1){};
-  };
+      // Exemplo de criação de um semáforo
+      // No caso, o semáforo é utilizado para sincronizar a interrupção de teclado
+      // com uma tarefa
+      if (OSSemCreate(0,&Teclado) != ALLOC_EVENT_OK)
+      {
+         // Oh Oh, não deveria entrar aqui !!!
+         while(1){};
+       };
      
   
-  // Exemplo de criação de uma caixa de mensagem
-  // No caso será utilizado para acordar uma tarefa que está
-  // a espera de um novo valor do conversor A/D
-  if (OSMboxCreate(&ConversorAD,(INT16U *)0) != ALLOC_EVENT_OK)
-  {
-    // Oh Oh
-    // Não deveria entrar aqui !!!
-    while(1){};
-  };
+       // Exemplo de criação de uma caixa de mensagem
+       // No caso será utilizado para acordar uma tarefa que está
+       // a espera de um novo valor do conversor A/D
+       if (OSMboxCreate(&ConversorAD,(INT16U *)0) != ALLOC_EVENT_OK)
+       {
+         // Oh Oh, não deveria entrar aqui !!!
+         while(1){};
+       };
   
   
-
-  ////////////////////////////////////////////////////////////
-  /////      Inicialização do Hardware                   /////
-  ////////////////////////////////////////////////////////////
+        ////////////////////////////////////////////////////////////
+        /////      Inicialização do Hardware                   /////
+        ////////////////////////////////////////////////////////////
   
-  // Inicializa o Tick Timer
-  TickTimerSetup();
+        // Inicializa o Tick Timer
+        TickTimerSetup();
   
-  // Inicializa as portas utilizadas na aplicação
-  PortSetup();
+        // Inicializa as portas utilizadas na aplicação
+        PortSetup();
   
-  // Inicializa uma porta como teclado
-  Keyb2Setup(0x0F);
+        // Inicializa uma porta como teclado
+        Keyb2Setup(0x0F);
   
-  // Configura / Inicializa um conversor A/D
-  ADSetup(HighSpeed, ShortSampleTime, 12);
+        // Configura / Inicializa um conversor A/D
+        ADSetup(HighSpeed, ShortSampleTime, 12);
 
 
-  // Configura / Inicializa uma saída PWM
-  // PWM = Frequency 10Khz
-  // Center Align
-  // Channell 0 = Duty 40%
-  // Polarity = Positive
-  // Channell 1 = Duty 40%
-  // Polarity = Negative
-  PWM3Setup(10000,CenterAlign,1,40,NegativeDutyCyclePolarity);
+       // Configura / Inicializa uma saída PWM
+       // PWM = Frequency 10Khz
+       // Center Align
+       // Channell 0 = Duty 40%
+       // Polarity = Positive
+       // Channell 1 = Duty 40%
+       // Polarity = Negative
+       PWM3Setup(10000,CenterAlign,1,40,NegativeDutyCyclePolarity);
 
-  // Configura / Inicia uma porta serial a 19200 bauds
-  // Prioridade máxima a utilizar o recurso = 3
-  // O protocolo utilizado no mutex do RTOS associado a este recurso
-  // utiliza como parâmetro a maior prioridade das tarefas que irão utilizar
-  // o recurso para evitar inversões de prioridade e deadlocks.
-  init_SCI2(3);
-  
-
-  ////////////////////////////////////////////////////////////
-  /////      Inicialização do Hardware Externo           /////
-  ////////////////////////////////////////////////////////////
-
-  // Inicializa um Display LCD 16x2
-  init_lcd();
-  // Prioridade máxima a utilizar o recurso = 5
-  init_lcd_resource(5);
-  
-  
-  ////////////////////////////////////////////////////////////
-  /////      Inicialização das tarefas                   /////
-  //////////////////////////////////////////////////////////// 
-
-  // Função que inicializa as variáveis globais responsáveis
-  // pelo gerenciamento de tarefas
-  // Deve ser executada antes da instalação de qualquer tarefa
-  PreInstallTasks();
+       // Configura / Inicia uma porta serial a 19200 bauds
+       // Prioridade máxima a utilizar o recurso = 3
+       // O protocolo utilizado no mutex do RTOS associado a este recurso
+       // utiliza como parâmetro a maior prioridade das tarefas que irão utilizar
+       // o recurso para evitar inversões de prioridade e deadlocks.
+       init_SCI2(3);
   
 
-  // Instala todas as tafefas no seguinte formato:
-  // (Endereço da tarefa, Nome da tarefa, Número de Bytes do Stack Virtual,
-  //  Prioridade da Tarefa)
+       ////////////////////////////////////////////////////////////
+       /////      Inicialização do Hardware Externo           /////
+       ////////////////////////////////////////////////////////////
 
-  // Cada tarefa deve possuir uma prioridade
-  // A instalação de uma tarefa em um prioridade ocupada gerará um código de exceção
+       // Inicializa um Display LCD 16x2
+       init_lcd();
+       // Prioridade máxima a utilizar o recurso = 5
+       init_lcd_resource(5);
   
-  if(InstallTask(&Task_1,"System Uptime",100,1) != OK) 
-  {
-    // Oh Oh
-    // Não deveria entrar aqui !!!
-    while(1){};
-  };
+  
+       ////////////////////////////////////////////////////////////
+       /////      Inicialização das tarefas                   /////
+       //////////////////////////////////////////////////////////// 
 
-  if(InstallTask(&Task_2,"Feed WatchDog",100,0) != OK)
-  {
-    // Oh Oh
-    // Não deveria entrar aqui !!!
-    while(1){};
-  };
+       // Função que inicializa as variáveis globais responsáveis
+       // pelo gerenciamento de tarefas
+       // Deve ser executada antes da instalação de qualquer tarefa
+       PreInstallTasks();
   
-  if(InstallTask(&Task_3,"Stack Serial",200,4) != OK)
-  {
-    // Oh Oh
-    // Não deveria entrar aqui !!!
-    while(1){};
-  };
+
+       // Instala todas as tafefas no seguinte formato:
+       // (Endereço da tarefa, Nome da tarefa, Número de Bytes do Stack Virtual,
+       //  Prioridade da Tarefa)
+
+       // Cada tarefa deve possuir uma prioridade
+       // A instalação de uma tarefa em um prioridade ocupada gerará um código de exceção
   
-  if(InstallTask(&Task_4,"Teclado e PWM",100,3) != OK)
-  {
-    // Oh Oh
-    // Não deveria entrar aqui !!!
-    while(1){};
-  };
+       if(InstallTask(&Task_1,"System Uptime",100,1) != OK) 
+       {
+         // Oh Oh
+         // Não deveria entrar aqui !!!
+         while(1){};
+       };
+
+       if(InstallTask(&Task_2,"Feed WatchDog",100,0) != OK)
+       {
+         // Oh Oh
+         // Não deveria entrar aqui !!!
+         while(1){};
+       };
+  
+       if(InstallTask(&Task_3,"Stack Serial",200,4) != OK)
+       {
+         // Oh Oh
+         // Não deveria entrar aqui !!!
+         while(1){};
+       };
+  
+       if(InstallTask(&Task_4,"Teclado e PWM",100,3) != OK)
+       {
+         // Oh Oh
+         // Não deveria entrar aqui !!!
+         while(1){};
+       };
   
   
-  if(InstallTask(&Task_6,"RF Event Handler",400,2) != OK)
-  {
-    // Oh Oh
-    // Não deveria entrar aqui !!!
-     while(1){};
-  };    
+       if(InstallTask(&Task_6,"RF Event Handler",400,2) != OK)
+       {
+         // Oh Oh
+         // Não deveria entrar aqui !!!
+          while(1){};
+       };    
         
 
   ////////////////////////////////////////////////////////////
