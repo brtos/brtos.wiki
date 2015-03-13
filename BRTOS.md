@@ -298,47 +298,44 @@ A seguir é apresentado um exemplo de inicialização de uma aplicação utiliza
        };    
         
 
-  ////////////////////////////////////////////////////////////
-  /////    Inicialização do escalonador                  /////
-  /////    A partir deste momento as tarefas instaladas  /////
-  /////    começam a ser executadas                      /////
-  //////////////////////////////////////////////////////////// 
+       ////////////////////////////////////////////////////////////
+       /////    Inicialização do escalonador                  /////
+       /////    A partir deste momento as tarefas instaladas  /////
+       /////    começam a ser executadas                      /////
+       //////////////////////////////////////////////////////////// 
 
-  // Start Task Scheduler
-  if(TaskStartScheduler() != OK)
-  {
-    // Oh Oh
-    // Não deveria entrar aqui !!!
-    while(1){};
-  };
-}
-}}}
+       // Start Task Scheduler
+       if(TaskStartScheduler() != OK)
+       {
+         // Oh Oh
+         // Não deveria entrar aqui !!!
+         while(1){};
+       };
+     }
+
 
 As tarefas da aplicação devem ser criadas no arquivo *tasks.c*. A seguir é apresentada a estrutura de uma tarefa:
 
-{{{
+     //  Tarefa para gerenciamento de um RTC da aplicação
 
-//  Tarefa para gerenciamento de um RTC da aplicação
-
-static void Task_RTC(void)
-{
-  // Configuração da tarefa
-  // Este código será executado somente na inicialização do sistema
-  OSResetTime(&Hora);
+     static void Task_RTC(void)
+     {
+       // Configuração da tarefa
+       // Este código será executado somente na inicialização do sistema
+       OSResetTime(&Hora);
 
 
-  // Loop principal da tarefa
-  // Uma tarefa opera como um aplicativo independente,
-  // utilizando o conceito de super laço ou laço infinito
-  for (;;) 
-  {
-      // Código da tarefa
-      OSUpdateUptime(&Hora,&Data);
-      PTHD_PTHD0 = ~PTHD_PTHD0;
-      DelayTask(1000);
-  }
-}
-}}}
+       // Loop principal da tarefa
+       // Uma tarefa opera como um aplicativo independente,
+       // utilizando o conceito de super laço ou laço infinito
+       for (;;) 
+       {
+           // Código da tarefa
+           OSUpdateUptime(&Hora,&Data);
+           PTHD_PTHD0 = ~PTHD_PTHD0;
+           DelayTask(1000);
+       }
+     }
 <BR>
 
 == 2.3 Como determinar a prioridade associada a cada tarefa ==
